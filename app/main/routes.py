@@ -8,7 +8,8 @@ main_bp = Blueprint("main", __name__)
 
 CAMPOS = ("titulo", "categoria", "bairro")
 TAMANHOS = {"titulo": 200, "categoria": 100, "bairro": 100}
-COLUNAS = "id, titulo, categoria, bairro, gratuito"
+STATUS_VALIDOS = ("Ativo", "Cancelado", "Concluido")
+COLUNAS = "id, titulo, categoria, bairro, gratuito, status"
 
 
 def validar_dados(dados, parcial=False):
@@ -33,6 +34,11 @@ def validar_dados(dados, parcial=False):
 
     if "gratuito" in dados and not isinstance(dados["gratuito"], bool):
         erros.append("Campo 'gratuito' deve ser booleano (true ou false).")
+
+    if "status" in dados and dados["status"] not in STATUS_VALIDOS:
+        erros.append(
+            "Campo 'status' deve ser: Ativo, Cancelado ou Concluido."
+        )
 
     return "; ".join(erros) or None
 
@@ -84,13 +90,14 @@ def criar_oportunidade():
 
     db = get_db()
     novo_id = db.execute(
-        "INSERT INTO oportunidades (titulo, categoria_id, bairro, gratuito) "
-        "VALUES (%s, %s, %s, %s) RETURNING id",
+        "INSERT INTO oportunidades (titulo, categoria_id, bairro, gratuito, status) "
+        "VALUES (%s, %s, %s, %s, %s) RETURNING id",
         (
             dados["titulo"].strip(),
             categoria_id(db, dados["categoria"].strip()),
             dados["bairro"].strip(),
             dados.get("gratuito", True),
+            dados.get("status", "Ativo"),
         ),
     ).fetchone()["id"]
     row = db.execute(
@@ -107,7 +114,7 @@ def criar_oportunidade():
 def atualizar_oportunidade(id):
     db = get_db()
     atual = db.execute(
-        "SELECT id, titulo, categoria_id, categoria, bairro, gratuito "
+        "SELECT id, titulo, categoria_id, categoria, bairro, gratuito, status "
         "FROM vw_oportunidades_detalhes WHERE id = %s",
         (id,),
     ).fetchone()
@@ -126,12 +133,13 @@ def atualizar_oportunidade(id):
     )
     db.execute(
         "UPDATE oportunidades SET titulo = %s, categoria_id = %s, "
-        "bairro = %s, gratuito = %s WHERE id = %s",
+        "bairro = %s, gratuito = %s, status = %s WHERE id = %s",
         (
             dados.get("titulo", atual["titulo"]).strip(),
             nova_categoria_id,
             dados.get("bairro", atual["bairro"]).strip(),
             dados.get("gratuito", atual["gratuito"]),
+            dados.get("status", atual["status"]),
             id,
         ),
     )
