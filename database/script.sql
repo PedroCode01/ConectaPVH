@@ -124,7 +124,6 @@ $$;
 
 -- ------------------------------------------------------------
 -- 8. Stored procedure que usa a VIEW com JOIN para gerar relatório
---    (não precisa ser chamada pela API)
 -- ------------------------------------------------------------
 CREATE PROCEDURE gerar_relatorio_view()
 LANGUAGE plpgsql

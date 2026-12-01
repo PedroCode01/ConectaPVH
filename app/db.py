@@ -34,7 +34,6 @@ def criar_constraint_se_ausente(db, nome, sql):
 
 
 def init_db():
-    """Cria tabelas, FK, CHECKs, VIEW, function e procedures do sistema."""
     db = get_db()
 
     # 1. Tabela de categorias (referenciada pela chave estrangeira).
